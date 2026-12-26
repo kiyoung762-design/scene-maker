@@ -52,7 +52,7 @@
 ### 8. 디자인
 - 시네마틱 표지/스플래시 `assets/og-cover.jpg` (다크 찰콜·딥 네이비 + 웜 앰버 골드 + 필름/타자기 무드, 글자 0)
 - **다크 스튜디오 ↔ 라이트 원고지** 테마 토글, 대본 편집 영역은 항상 종이(원고지) 색
-- 모바일 `390×844` · 데스크톱 `1280×720` 반응형, **KO / EN / JA** UI 언어 전환, 피클 문구 0건, `© DAONSOFT`
+- 모바일 `390×844` · 데스크톱 `1280×720` 반응형, **KO / EN / JA** UI 언어 전환, 앱 화면 안에 외부 도우미 언급 0건, `© DAONSOFT`
 
 ## 검증 (Playwright · 2026-12-27)
 
@@ -70,6 +70,8 @@
 - EN/JA 전환 · 테마 토글 · 새로고침 후 localStorage 유지 · `?seed=` 공유 링크 ✓
 
 검수 스크린샷: `downloads/scene_maker_splash.png`, `scene_maker_board_d.png`, `scene_maker_script_m.png`, `scene_maker_timeline_m.png`
+
+**라이브 확인** (`tests/live.py`, 배포 후 2026-12-27): 데스크톱·모바일 모두 스플래시 → 보드(15비트 정확·120분) → 8개 탭 전환 오버플로 0 · 콘솔 에러 0 · 배우별 대본 렌더 · 팩토리 760,320 표기 확인, 허브(`kiyoung762-design.github.io`)의 「씬메이커」 카드·아이콘 정상.
 
 ## 파일 구조
 
