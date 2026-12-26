@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>✍️ 씬메이커 (SCENE MAKER) — 120분 장편 시나리오 스튜디오 | 다온소프트</title>
-<meta name="description" content="씬메이커 (SCENE MAKER) — 120분 장편 영화 시나리오 전문 스튜디오. 3막 15비트 보드·씬 카드·표준 대본 편집·인물 카드·복선 체크·배우별 대본(SIDES)·시나리오 팩토리(76만 조합)·A4 PDF 출력. © DAONSOFT">
+<meta name="description" content="씬메이커 (SCENE MAKER) — 120분 장편 영화 시나리오 전문 스튜디오. 제목·한 줄 아이디어로 1초 자동 생성, 3막 15비트 보드·씬 카드·표준 대본 편집·대본 듣기(TTS)·200자 원고지 자동 조판·인물 카드·배우별 대본(SIDES)·시나리오 팩토리·A4 PDF 출력. © DAONSOFT">
 <meta name="theme-color" content="#0c0f1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -77,6 +77,7 @@
   <button type="button" role="tab" data-view="script" data-i18n="tabScript">대본</button>
   <button type="button" role="tab" data-view="chars" data-i18n="tabChars">인물</button>
   <button type="button" role="tab" data-view="sides" data-i18n="tabSides">배우별 대본</button>
+  <button type="button" role="tab" data-view="ms" data-i18n="tabManuscript">원고지</button>
   <button type="button" role="tab" data-view="factory" data-i18n="tabFactory">시나리오 팩토리</button>
   <button type="button" role="tab" data-view="print" data-i18n="tabPrint">인쇄·내보내기</button>
 </nav>
@@ -90,6 +91,7 @@
 </footer>
 
 <div id="printRoot"></div>
+<div id="ttsSceneTag" class="tts-scene-tag" aria-hidden="true"></div>
 <div id="modalRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -97,6 +99,8 @@
 <script src="js/data-sample.js"></script>
 <script src="js/data-genres.js"></script>
 <script src="js/data-factory.js"></script>
+<script src="js/data-autogen.js"></script>
+<script src="js/manuscript.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

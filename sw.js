@@ -1,6 +1,6 @@
 /* 씬메이커 (SCENE MAKER) 서비스 워커 — 앱 껍데기만 캐시해 오프라인에서도 열린다.
    모든 프로젝트 데이터는 이 기기의 브라우저(localStorage)에만 저장되고 서버로 보내지 않는다. */
-const CACHE = 'scenemaker-v1';
+const CACHE = 'scenemaker-v2';
 const FILES = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const FILES = [
   './js/data-sample.js',
   './js/data-genres.js',
   './js/data-factory.js',
+  './js/data-autogen.js',
+  './js/manuscript.js',
   './js/app.js',
   './assets/icon-192.png',
   './assets/icon-512.png',

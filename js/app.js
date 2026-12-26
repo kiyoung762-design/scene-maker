@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var D = window.SM_DATA, F = window.SM_FACTORY, I = window.SM_I18N;
+  var D = window.SM_DATA, F = window.SM_FACTORY, I = window.SM_I18N, AG = window.SM_AUTOGEN, MS = window.SM_MANUSCRIPT;
   var t = I.t;
   var BEATS = D.BEATS;
   var GENRE_ORDER = D.GENRE_ORDER;
@@ -55,6 +55,8 @@
       projects: [sample], activeId: sample.id, view: 'board',
       theme: 'dark', lang: 'ko', factorySeed: 4821,
       printOpts: { cover: true, synopsis: true, chars: true, scenes: true, body: true },
+      ttsScope: 'scene', ttsRate: 1.0,
+      msOpts: { scope: 'all', paper: 'classic', size: 200 },
       activeCharId: null, activeSceneId: null
     };
   }
@@ -104,7 +106,10 @@
             projects: o.projects, activeId: o.activeId, view: o.view || 'board',
             theme: o.theme || 'dark', lang: o.lang || 'ko',
             factorySeed: (o.factorySeed != null ? +o.factorySeed : 4821),
-            printOpts: Object.assign({ cover: true, synopsis: true, chars: true, scenes: true, body: true }, o.printOpts || {})
+            printOpts: Object.assign({ cover: true, synopsis: true, chars: true, scenes: true, body: true }, o.printOpts || {}),
+            ttsScope: o.ttsScope === 'all' ? 'all' : 'scene',
+            ttsRate: +o.ttsRate || 1.0,
+            msOpts: Object.assign({ scope: 'all', paper: 'classic', size: 200 }, o.msOpts || {})
           });
           if (!S.projects.some(function (p) { return p.id === S.activeId; })) S.activeId = S.projects[0].id;
         }
@@ -118,7 +123,7 @@
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         projects: S.projects, activeId: S.activeId, view: S.view, theme: S.theme, lang: S.lang,
-        factorySeed: S.factorySeed, printOpts: S.printOpts
+        factorySeed: S.factorySeed, printOpts: S.printOpts, ttsScope: S.ttsScope, ttsRate: S.ttsRate, msOpts: S.msOpts
       }));
       flashSaved();
     } catch (e) {}
@@ -295,7 +300,7 @@
       pts.push([x, y, ten, cum]);
     });
     var line = pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
-    var area = padL + ',' + (padT + ih) + ' ' + line + ' ' + pts[pts.length - 1][0].toFixed(1) + ',' + (padT + ih);
+    var area = pts.length ? (padL + ',' + (padT + ih) + ' ' + line + ' ' + pts[pts.length - 1][0].toFixed(1) + ',' + (padT + ih)) : '';
     var g = '<svg class="tension-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="tension">';
     g += '<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".38"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>';
     [30, 60, 90].forEach(function (m) {
@@ -333,6 +338,16 @@
     // 프로젝트 정보
     h += '<section class="panel hero">';
     h += '<div class="hero-top"><span class="eyebrow">✍️ ' + esc(t('brandSub')) + ' · ' + esc(t('boardTitle')) + '</span></div>';
+    if (p.autoGen) {
+      var ag = p.autoGen;
+      h += '<div class="autogen-strip">';
+      h += '<span class="ag-badge">' + esc(ag.emoji || '✨') + ' ' + esc(t('autoGenBadge')) + '</span>';
+      h += '<span class="ag-chip">' + esc(t('autoGenTheme')) + ' · ' + esc(ag.themeName || '') + '</span>';
+      if (ag.hits && ag.hits.length) h += '<span class="ag-chip">' + esc(t('autoGenKeywords')) + ' · ' + esc(ag.hits.join(', ')) + '</span>';
+      h += '<span class="ag-chip mono">' + esc(ag.version || '') + '</span>';
+      h += '<button class="btn small gold" data-act="reroll" type="button">' + esc(t('reroll')) + '</button>';
+      h += '</div>';
+    }
     h += '<label class="k">' + esc(t('titleLabel')) + '</label>';
     h += '<input class="inp title-inp" data-p="title" value="' + esc(p.title) + '" placeholder="' + esc(t('titleLabel')) + '">';
     h += '<div class="hero-row"><div class="hero-col"><label class="k">' + esc(t('genreLabel')) + '</label><select class="inp" data-p="genre">';
@@ -539,6 +554,8 @@
     var total = totalMin(p), pages = estPages(p);
 
     var h = '';
+    // 대본 듣기 바 (TTS)
+    h += ttsBarHTML('script');
     // 씬 칩 스트립
     h += '<div class="scene-strip" aria-label="scenes">';
     p.scenes.forEach(function (s, i) {
@@ -617,13 +634,14 @@
     h += '<div class="side-meta">' + esc(p.title) + ' · ' + esc(t('sidesStatLine', { d: st.dialogues, s: st.scenes, c: num(st.chars), m: st.estMin })) + '</div></div>';
     sd.scenes.forEach(function (row) {
       var sc = row.scene;
-      h += '<section class="side-scene ' + (row.hasMine ? '' : 'nodlg') + '">';
+      h += '<section class="side-scene ' + (row.hasMine ? '' : 'nodlg') + '" data-ri="' + row.idx + '">';
       h += '<div class="sc-head">S#' + (row.idx + 1) + '. ' + esc(headingText(sc)) + '</div>';
-      row.items.forEach(function (it) {
-        if (it.kind === 'action') h += '<p class="side-action">' + esc(it.text) + '</p>';
-        else if (it.kind === 'cue') h += '<p class="side-cue"><span class="cue-tag">' + esc(t('sidesCue')) + '</span><b>' + esc(it.speaker) + '</b> — ' + esc(truncate(it.text, 140)) + '</p>';
-        else if (it.kind === 'paren') h += '<p class="side-paren">(' + esc(it.text) + ')</p>';
-        else if (it.kind === 'dialogue') h += '<p class="side-line"><b class="side-who">' + esc(me.name) + '</b><span>' + esc(it.text) + '</span></p>';
+      row.items.forEach(function (it, ii) {
+        var si = ' data-si="' + row.idx + '-' + ii + '"';
+        if (it.kind === 'action') h += '<p class="side-action side-item"' + si + '>' + esc(it.text) + '</p>';
+        else if (it.kind === 'cue') h += '<p class="side-cue side-item"' + si + '><span class="cue-tag">' + esc(t('sidesCue')) + '</span><b>' + esc(it.speaker) + '</b> — ' + esc(truncate(it.text, 140)) + '</p>';
+        else if (it.kind === 'paren') h += '<p class="side-paren side-item"' + si + '>(' + esc(it.text) + ')</p>';
+        else if (it.kind === 'dialogue') h += '<p class="side-line side-item"' + si + '><b class="side-who">' + esc(me.name) + '</b><span>' + esc(it.text) + '</span></p>';
       });
       if (!row.hasMine) h += '<p class="side-none">' + esc(t('sidesNoDialogue')) + '</p>';
       h += '</section>';
@@ -663,8 +681,306 @@
     h += '</div>';
     h += '<div class="sides-bar"><button class="btn gold" data-act="sides-print">' + esc(t('sidesPrint')) + '</button><button class="btn" data-act="sides-txt">' + esc(t('sidesTxt')) + '</button><button class="btn" data-act="sides-print-all">' + esc(t('sidesPrintAll')) + '</button><button class="btn" data-act="sides-txt-all">' + esc(t('sidesTxtAll')) + '</button></div>';
     h += '</section>';
+    h += ttsBarHTML('sides');
     h += '<div class="paper sides-paper"><div class="doc sides-doc" id="sidesDoc">' + sidesDocHTML(p, sel) + '</div></div>';
     return h;
+  }
+
+  // ---------- 뷰: 원고지 (200자 원고지 자동 조판) ----------
+  function msItems(p) {
+    var items = [];
+    var all = (S.msOpts.scope || 'all') === 'all';
+    items.push({ kind: 'title', text: p.title || '무제', indent: 6 });
+    if (!p.scenes.length) return items;
+    if (p.logline && all) items.push({ kind: 'action', text: p.logline, indent: 1 });
+    var scenes = all ? p.scenes : [sceneById(p, S.activeSceneId) || p.scenes[0]].filter(Boolean);
+    scenes.forEach(function (sc) {
+      var si = sceneIndex(p, sc.id);
+      items.push({ kind: 'heading', text: 'S#' + (si + 1) + '. ' + headingText(sc) + (sc.title ? ' — ' + sc.title : ''), indent: 0 });
+      var any = false;
+      (sc.lines || []).forEach(function (b) {
+        var x = srcText(b.x).trim(); if (!x) return;
+        any = true;
+        if (b.t === 'action') items.push({ kind: 'action', text: x, indent: 1 });
+        else if (b.t === 'character') items.push({ kind: 'character', text: x, indent: 6 });
+        else if (b.t === 'dialogue') items.push({ kind: 'dialogue', text: x, indent: 1 });
+        else if (b.t === 'paren') items.push({ kind: 'paren', text: '(' + x + ')', indent: 4 });
+        else if (b.t === 'transition') items.push({ kind: 'transition', text: x, indent: 10 });
+        else if (b.t === 'heading') items.push({ kind: 'heading', text: x, indent: 0 });
+      });
+      if (!any && sc.summary) items.push({ kind: 'action', text: sc.summary, indent: 1 });
+    });
+    return items;
+  }
+
+  function msMeta(p, size) {
+    return {
+      paper: S.msOpts.paper === 'gray' ? 'gray' : 'classic', size: size,
+      title: p.title || '', sizeLabel: size + t('msSizeUnit'), ofLabel: t('msOf')
+    };
+  }
+
+  function viewMs() {
+    var p = cur();
+    var o = S.msOpts || {};
+    var size = +o.size === 400 ? 400 : 200;
+    var rows = size === 400 ? 20 : 10;
+    var hasScene = p.scenes.length > 0;
+    var res = MS.layout(msItems(p), 20, rows);
+    var sheets = hasScene ? res.sheets.length : 0;
+    var h = '<section class="panel ms-head-panel">';
+    h += '<div class="sec-title"><h2>📜 ' + esc(t('msTitle')) + '</h2><span class="rt-pill">' + esc(t('msSheets', { n: sheets })) + '</span></div>';
+    h += '<p class="muted small">' + esc(t('msLead')) + '</p>';
+    h += '<div class="ms-stats">';
+    h += '<div class="ms-stat"><i>' + esc(t('msChars')) + '</i><b>' + num(res.chars) + '<small>' + esc(t('msCharUnit')) + '</small></b></div>';
+    h += '<div class="ms-stat"><i>' + esc(t('msCharsNoSpace')) + '</i><b>' + num(res.charsNoSpace) + '<small>' + esc(t('msCharUnit')) + '</small></b></div>';
+    h += '<div class="ms-stat gold"><i>' + esc(t('msSheetsLabel', { n: size })) + '</i><b>' + sheets + '<small>' + esc(t('msSheetUnit')) + '</small></b></div>';
+    h += '</div>';
+    h += '<div class="ms-opts">';
+    h += '<div class="ms-seg" role="group"><button type="button" class="' + (o.scope === 'all' ? 'on' : '') + '" data-act="ms-scope" data-scope="all">' + esc(t('msAll')) + '</button><button type="button" class="' + (o.scope !== 'all' ? 'on' : '') + '" data-act="ms-scope" data-scope="scene">' + esc(t('msScene')) + '</button></div>';
+    h += '<div class="ms-seg" role="group"><button type="button" class="' + (o.paper !== 'gray' ? 'on' : '') + '" data-act="ms-paper" data-paper="classic">' + esc(t('msClassic')) + '</button><button type="button" class="' + (o.paper === 'gray' ? 'on' : '') + '" data-act="ms-paper" data-paper="gray">' + esc(t('msGray')) + '</button></div>';
+    h += '<div class="ms-seg" role="group"><button type="button" class="' + (size === 200 ? 'on' : '') + '" data-act="ms-size" data-size="200">200' + esc(t('msSizeUnit')) + '</button><button type="button" class="' + (size === 400 ? 'on' : '') + '" data-act="ms-size" data-size="400">400' + esc(t('msSizeUnit')) + '</button></div>';
+    h += '<button class="btn gold ms-print-btn" data-act="ms-print" type="button">' + esc(t('msPrint')) + '</button>';
+    h += '</div></section>';
+    if (!hasScene) {
+      return h + '<section class="panel empty-panel"><p>' + esc(t('msEmpty')) + '</p><button class="btn gold" data-act="add-scene">' + esc(t('addScene')) + '</button></section>';
+    }
+    h += MS.docHTML(res, msMeta(p, size));
+    return h;
+  }
+
+  // ---------- 대본 듣기 (TTS · window.speechSynthesis) ----------
+  var TTS = {
+    supported: (typeof window !== 'undefined') && !!(window.speechSynthesis && window.SpeechSynthesisUtterance),
+    playing: false, paused: false, mode: 'script',
+    queue: [], idx: -1, token: 0, timer: null, voices: [], remain: 0
+  };
+  var TTS_PITCH = [0.92, 0.62, 1.14, 1.24, 1.06];
+  var TTS_RATE = [1.0, 0.9, 1.06, 0.94, 1.02];
+  var TTS_NAMES = ['p', 'x', 'c', 's', 'm'];
+
+  function ttsVoices() {
+    try { TTS.voices = window.speechSynthesis.getVoices() || []; } catch (e) { TTS.voices = []; }
+    return TTS.voices;
+  }
+  function ttsLangCode() { return S && S.lang === 'en' ? 'en-US' : S && S.lang === 'ja' ? 'ja-JP' : 'ko-KR'; }
+  function ttsPickVoice(slot) {
+    var vs = ttsVoices() || [];
+    var pre = ttsLangCode().slice(0, 2);
+    var local = vs.filter(function (v) { return String(v.lang || '').toLowerCase().indexOf(pre) === 0; });
+    if (!local.length) local = vs;
+    if (!local.length) return null;
+    return local[slot % local.length];
+  }
+  function ttsProfile(p, charId) {
+    if (!charId) return { pitch: 0.82, rateMul: 0.97, slot: 0 };
+    var i = -1; (p.chars || []).forEach(function (c, k) { if (c.id === charId) i = k; });
+    if (i < 0) i = 0;
+    return { pitch: TTS_PITCH[i % TTS_PITCH.length], rateMul: TTS_RATE[i % TTS_RATE.length], slot: i };
+  }
+  function ttsScope() { return S.ttsScope === 'all' ? 'all' : 'scene'; }
+  function ttsRateVal() { var r = +S.ttsRate; return (r >= 0.5 && r <= 2) ? r : 1.0; }
+
+  function ttsBuildQueue() {
+    var p = cur(); var q = [];
+    if (TTS.mode === 'sides') {
+      var sd = actorSides(p, S.activeCharId);
+      if (!sd.char) return q;
+      sd.scenes.forEach(function (row) {
+        var sc = row.scene, head = 'S#' + (row.idx + 1) + '. ' + headingText(sc);
+        q.push({ kind: 'heading', text: head, sceneId: sc.id, sceneIdx: row.idx, sceneTitle: sc.title || '', sceneHead: head, sidesRow: row.idx, sidesKey: '' });
+        row.items.forEach(function (it, ii) {
+          var key = row.idx + '-' + ii;
+          var base = { sceneId: sc.id, sceneIdx: row.idx, sceneTitle: sc.title || '', sceneHead: head, sidesRow: row.idx, sidesKey: key };
+          if (it.kind === 'action') q.push(Object.assign({ kind: 'action', text: it.text }, base));
+          else if (it.kind === 'cue') {
+            var cid = charByName(p, it.speaker);
+            q.push(Object.assign({ kind: 'cue', text: t('sidesCue') + '. ' + it.speaker + '. ' + it.text, speakerId: cid ? cid.id : null }, base));
+          }
+          else if (it.kind === 'paren') q.push(Object.assign({ kind: 'paren', text: '(' + it.text + ')', speakerId: sd.char.id }, base));
+          else if (it.kind === 'dialogue') q.push(Object.assign({ kind: 'dialogue', text: it.text, speakerId: sd.char.id }, base));
+        });
+      });
+      return q.filter(function (x) { return String(x.text || '').trim(); });
+    }
+    var scenes = [];
+    if (ttsScope() === 'all') scenes = p.scenes.slice();
+    else { var sc0 = sceneById(p, S.activeSceneId) || p.scenes[0]; if (sc0) scenes = [sc0]; }
+    scenes.forEach(function (sc) {
+      var si2 = sceneIndex(p, sc.id), head = 'S#' + (si2 + 1) + '. ' + headingText(sc);
+      var base = { sceneId: sc.id, sceneIdx: si2, sceneTitle: sc.title || '', sceneHead: head };
+      q.push(Object.assign({ kind: 'heading', bi: 'heading', text: head }, base));
+      var curSp = null;
+      (sc.lines || []).forEach(function (b, bi) {
+        if (b.t === 'character' && b.c) curSp = b.c;
+        var txt = srcText(b.x).trim(); if (!txt) return;
+        var sid = b.c || curSp;
+        var it = Object.assign({ sceneId: sc.id, sceneIdx: si2, sceneTitle: sc.title || '', sceneHead: head, bi: bi }, {});
+        if (b.t === 'action') q.push(Object.assign(it, { kind: 'action', text: txt }));
+        else if (b.t === 'dialogue') q.push(Object.assign(it, { kind: 'dialogue', text: txt, speakerId: sid }));
+        else if (b.t === 'paren') q.push(Object.assign(it, { kind: 'paren', text: '(' + txt + ')', speakerId: sid }));
+        else if (b.t === 'transition') q.push(Object.assign(it, { kind: 'transition', text: txt }));
+      });
+    });
+    return q.filter(function (x) { return String(x.text || '').trim(); });
+  }
+
+  function ttsClearHighlight() { $$('.tts-now').forEach(function (el) { el.classList.remove('tts-now'); }); }
+  function ttsSetFocus(on) {
+    var b = $('#blocks'); if (b) b.classList.toggle('tts-focus', !!on);
+    var d = $('#sidesDoc'); if (d) d.classList.toggle('tts-focus', !!on);
+  }
+  function ttsHighlight(it) {
+    ttsClearHighlight();
+    var el = null;
+    if (TTS.mode === 'sides') {
+      if (it.kind === 'heading') el = document.querySelector('#sidesDoc .side-scene[data-ri="' + it.sidesRow + '"] .sc-head');
+      else el = document.querySelector('#sidesDoc [data-si="' + it.sidesKey + '"]');
+    } else {
+      if (it.bi === 'heading') el = document.querySelector('#blocks .blk.heading');
+      else el = document.querySelector('#blocks .blk[data-bi="' + it.bi + '"]');
+    }
+    if (el) {
+      el.classList.add('tts-now');
+      try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    }
+  }
+  function ttsShowSceneTag(it) {
+    var tag = $('#ttsSceneTag'); if (!tag || it.sceneIdx == null) return;
+    tag.innerHTML = '<b>S#' + (it.sceneIdx + 1) + '</b><span>' + esc(it.sceneTitle || it.sceneHead || '') + '</span>';
+    tag.classList.add('show');
+    clearTimeout(ttsShowSceneTag._t);
+    ttsShowSceneTag._t = setTimeout(function () { tag.classList.remove('show'); }, 2600);
+  }
+
+  function ttsBarHTML(kind) {
+    var playing = TTS.playing, paused = TTS.paused;
+    var h = '<div class="tts-bar' + (playing ? ' on' : '') + '" id="ttsBar" data-tts="' + kind + '">';
+    h += '<div class="tts-main">';
+    h += '<span class="tts-ico" aria-hidden="true">🎧</span>';
+    var playLabel = !playing ? t('ttsPlay') : (paused ? t('ttsResume') : t('ttsPause'));
+    h += '<button class="btn gold tts-btn" data-act="tts-play" type="button">' + esc(playLabel) + '</button>';
+    h += '<button class="btn tts-btn" data-act="tts-stop" type="button"' + (playing ? '' : ' disabled') + '>' + esc(t('ttsStop')) + '</button>';
+    h += '<label class="tts-rate"><span>' + esc(t('ttsRate')) + '</span><select id="ttsRate" aria-label="' + esc(t('ttsRate')) + '">';
+    [0.8, 1.0, 1.2, 1.5].forEach(function (r) { h += '<option value="' + r.toFixed(1) + '"' + (Math.abs(r - ttsRateVal()) < 0.001 ? ' selected' : '') + '>' + r.toFixed(1) + '×</option>'; });
+    h += '</select></label>';
+    if (kind === 'script') {
+      h += '<div class="tts-seg" role="group">';
+      h += '<button type="button" class="' + (ttsScope() !== 'all' ? 'on' : '') + '" data-act="tts-scope" data-scope="scene">' + esc(t('ttsScopeScene')) + '</button>';
+      h += '<button type="button" class="' + (ttsScope() === 'all' ? 'on' : '') + '" data-act="tts-scope" data-scope="all">' + esc(t('ttsScopeAll')) + '</button>';
+      h += '</div>';
+    }
+    if (playing) h += '<span class="tts-stat"><i></i>' + esc(paused ? t('ttsPaused') : t('ttsNow')) + ' <b>' + (TTS.idx + 1) + ' / ' + TTS.queue.length + '</b></span>';
+    h += '</div>';
+    if (!TTS.supported) h += '<div class="tts-warn">⚠ ' + esc(t('ttsUnsupported')) + '</div>';
+    else h += '<div class="tts-hint">' + esc(t('ttsHint')) + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function ttsUpdateBar() {
+    var bar = $('#ttsBar'); if (!bar) return;
+    bar.outerHTML = ttsBarHTML(bar.getAttribute('data-tts') || 'script');
+  }
+
+  function ttsSpeak(it, done) {
+    var finished = false;
+    function fin() { if (finished) return; finished = true; clearTimeout(TTS.timer); done(); }
+    var p = cur();
+    var prof = ttsProfile(p, it.speakerId);
+    var est = Math.max(1400, Math.round(it.text.length * 150 / Math.max(0.5, ttsRateVal() * prof.rateMul)) + 1600);
+    TTS.remain = est;
+    TTS.timer = setTimeout(fin, est);
+    if (!TTS.supported) return;
+    try {
+      var u = new window.SpeechSynthesisUtterance(it.text);
+      u.lang = ttsLangCode();
+      u.rate = Math.max(0.5, Math.min(2, ttsRateVal() * prof.rateMul));
+      u.pitch = prof.pitch;
+      var v = ttsPickVoice(prof.slot);
+      if (v) { try { u.voice = v; } catch (e) {} }
+      u.onend = fin;
+      u.onerror = function (ev) {
+        var err = ev && ev.error;
+        if (err === 'interrupted' || err === 'canceled') return;
+        /* 음성 엔진이 없거나 실패하면 오류로 바로 넘기지 않고, 글자 수 기반 타이머로 페이스를 잡아 다음 줄로 넘긴다 */
+      };
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* 타이머가 다음 줄로 넘긴다 */ }
+  }
+
+  function ttsGo(i) {
+    if (!TTS.playing || TTS.paused) return;
+    if (i >= TTS.queue.length) { ttsFinished(); return; }
+    TTS.idx = i;
+    var it = TTS.queue[i];
+    var changed = i > 0 && TTS.queue[i - 1] && TTS.queue[i - 1].sceneId !== it.sceneId;
+    if (TTS.mode === 'script' && S.view === 'script' && it.sceneId && it.sceneId !== S.activeSceneId) {
+      S.activeSceneId = it.sceneId; lastBlockIdx = -1; render();
+      changed = true;
+    }
+    if (i === 0 || changed) ttsShowSceneTag(it);
+    ttsHighlight(it);
+    ttsUpdateBar();
+    var token = ++TTS.token;
+    ttsSpeak(it, function () {
+      if (token !== TTS.token || !TTS.playing || TTS.paused) return;
+      ttsGo(i + 1);
+    });
+  }
+
+  function ttsCancel() {
+    TTS.token++;
+    clearTimeout(TTS.timer);
+    try { if (TTS.supported) window.speechSynthesis.cancel(); } catch (e) {}
+    TTS.playing = false; TTS.paused = false; TTS.queue = []; TTS.idx = -1;
+  }
+  function ttsStart(mode) {
+    if (!TTS.supported) { toast(t('ttsUnsupported')); return; }
+    ttsCancel();
+    TTS.mode = mode || 'script';
+    TTS.queue = ttsBuildQueue();
+    if (!TTS.queue.length) { toast(t('ttsNoText')); return; }
+    TTS.playing = true; TTS.paused = false; TTS.idx = 0;
+    ttsSetFocus(true);
+    ttsGo(0);
+  }
+  function ttsToggle() {
+    if (!TTS.supported) { toast(t('ttsUnsupported')); return; }
+    if (!TTS.playing) { ttsStart(S.view === 'sides' ? 'sides' : 'script'); return; }
+    if (!TTS.paused) {
+      TTS.paused = true;
+      try { window.speechSynthesis.pause(); } catch (e) {}
+      clearTimeout(TTS.timer);
+      ttsUpdateBar();
+    } else {
+      TTS.paused = false;
+      try { window.speechSynthesis.resume(); } catch (e) {}
+      var token = TTS.token;
+      clearTimeout(TTS.timer);
+      TTS.timer = setTimeout(function () { if (token === TTS.token && TTS.playing && !TTS.paused) ttsGo(TTS.idx + 1); }, Math.max(1200, TTS.remain || 2500));
+      ttsUpdateBar();
+    }
+  }
+  function ttsStop() {
+    ttsCancel();
+    ttsClearHighlight(); ttsSetFocus(false);
+    var tag = $('#ttsSceneTag'); if (tag) tag.classList.remove('show');
+    ttsUpdateBar();
+  }
+  function ttsFinished() {
+    ttsCancel();
+    ttsClearHighlight(); ttsSetFocus(false);
+    var tag = $('#ttsSceneTag'); if (tag) tag.classList.remove('show');
+    ttsUpdateBar();
+    toast(t('ttsDone'));
+  }
+  function ttsState() {
+    var bar = $('#ttsBar'); var pb = bar && bar.querySelector('[data-act="tts-play"]');
+    return {
+      supported: TTS.supported, playing: TTS.playing, paused: TTS.paused, mode: TTS.mode, idx: TTS.idx,
+      len: TTS.queue.length, rate: ttsRateVal(), scope: ttsScope(),
+      label: pb ? pb.textContent : '', highlight: !!document.querySelector('.tts-now')
+    };
   }
 
   // ---------- 뷰: 시나리오 팩토리 ----------
@@ -926,6 +1242,10 @@
       root.innerHTML = '<div class="doc sides-doc">' + sidesDocHTML(p, S.activeCharId) + '</div>';
     } else if (kind === 'sides-all') {
       root.innerHTML = '<div class="doc sides-doc">' + allSidesDocHTML(p) + '</div>';
+    } else if (kind === 'manuscript') {
+      var msize = +((S.msOpts && S.msOpts.size) === 400) ? 400 : 200;
+      var mres = MS.layout(msItems(p), 20, msize === 400 ? 20 : 10);
+      root.innerHTML = MS.docHTML(mres, msMeta(p, msize));
     } else {
       root.innerHTML = '<div class="doc">' + buildPrintDoc(p, S.printOpts) + '</div>';
     }
@@ -986,15 +1306,62 @@
     h += '</div><div class="modal-foot"><button class="btn gold" data-act="modal-new">＋ ' + esc(t('newProject')) + '</button><button class="btn" data-act="add-sample">' + esc(t('addSample')) + '</button></div>';
     openModal(h);
   }
-  function modalGenres() {
-    var h = '<div class="modal-head"><h2>' + esc(t('modalNew')) + '</h2><button class="mini" data-act="close-modal">✕</button></div>';
-    h += '<p class="muted small">' + esc(t('newProjectIntro')) + '</p><div class="genre-grid">';
+  function modalNewProject() {
+    var ex = (AG && AG.EXAMPLES) || [];
+    var h = '<div class="modal-head"><h2>✨ ' + esc(t('modalNew')) + '</h2><button class="mini" data-act="close-modal" type="button">✕</button></div>';
+    h += '<p class="muted small np-lead">' + esc(t('npLead')) + '</p>';
+    h += '<div class="np-form">';
+    h += '<label class="k" for="npTitle">' + esc(t('npFieldTitle')) + '</label>';
+    h += '<input id="npTitle" class="inp np-title-inp" placeholder="' + esc(t('npTitlePh')) + '" maxlength="40" autocomplete="off">';
+    h += '<label class="k" for="npIdea">' + esc(t('npFieldIdea')) + '</label>';
+    h += '<input id="npIdea" class="inp" placeholder="' + esc(t('npIdeaPh')) + '" maxlength="120" autocomplete="off">';
+    h += '<div class="np-actions"><button class="btn gold big" data-act="np-generate" type="button">' + esc(t('npGenerate')) + '</button><button class="btn" data-act="np-blank" type="button">' + esc(t('npBlank')) + '</button></div>';
+    h += '<div class="np-ex-label k">' + esc(t('npExamples')) + '</div><div class="np-ex">';
+    ex.forEach(function (e) {
+      h += '<button type="button" class="np-chip" data-act="np-example" data-t="' + esc(e.title) + '" data-i="' + esc(e.idea) + '">' + esc(e.title) + '</button>';
+    });
+    h += '</div></div>';
+    h += '<div class="np-genre-label k">' + esc(t('npGenreTpl')) + '</div><div class="genre-grid">';
     GENRE_ORDER.forEach(function (g) {
       var G = D.GENRES[g];
       h += '<button class="genre-card" data-act="new-genre" data-genre="' + g + '" style="--c:' + G.color + '"><span class="g-emoji">' + G.emoji + '</span><span class="g-name">' + esc(t('genre_' + g)) + '</span><span class="g-desc">' + esc(t('genreDesc_' + g)) + '</span><span class="g-meta">25씬 · 120분 · 15비트</span></button>';
     });
     h += '</div>';
+    h += '<p class="muted small np-genre-intro">' + esc(t('newProjectIntro')) + '</p>';
     openModal(h);
+    setTimeout(function () { var ti = $('#npTitle'); if (ti) { try { ti.focus({ preventScroll: true }); } catch (e) {} } }, 40);
+  }
+
+  function createAutoProject(title, idea) {
+    title = String(title || '').trim(); idea = String(idea || '').trim();
+    if (!title && !idea) { toast(t('npNeedTitle')); return; }
+    var seed = Math.floor(Math.random() * 8999) + 1;
+    var p = AG.build({ title: title, idea: idea, seed: seed });
+    S.projects.unshift(p);
+    S.activeId = p.id; S.activeSceneId = p.scenes[0] ? p.scenes[0].id : null; S.activeCharId = 'c1'; S.view = 'board';
+    closeModal(); persist(); render(); window.scrollTo(0, 0);
+    toast(t('npCreated', { t: p.title, n: p.scenes.length, c: p.chars.length }));
+  }
+
+  function createBlankProject(title) {
+    title = String(title || '').trim() || t('untitled');
+    var p = {
+      id: uid('p-'), title: title, genre: 'thriller', logline: '', synopsis: '', targetMin: 120,
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), chars: [], scenes: [], foreshadows: []
+    };
+    S.projects.unshift(p);
+    S.activeId = p.id; S.activeSceneId = null; S.activeCharId = null; S.view = 'board';
+    closeModal(); persist(); render(); window.scrollTo(0, 0); toast(t('projCreated'));
+  }
+
+  function rerollProject(p) {
+    if (!p || !p.autoGen || !AG) return;
+    var np = AG.reroll(p);
+    if (!np) return;
+    S.projects.unshift(np);
+    S.activeId = np.id; S.activeSceneId = np.scenes[0] ? np.scenes[0].id : null; S.activeCharId = 'c1'; S.view = 'board';
+    persist(); render(); window.scrollTo(0, 0);
+    toast(t('rerollDone', { v: np.autoGen.version }));
   }
 
   // ---------- 렌더 ----------
@@ -1014,6 +1381,7 @@
       case 'script': html = viewScript(); break;
       case 'chars': html = viewChars(); break;
       case 'sides': html = viewSides(); break;
+      case 'ms': html = viewMs(); break;
       case 'factory': html = viewFactory(); break;
       case 'print': html = viewPrint(); break;
       default: html = viewBoard();
@@ -1166,8 +1534,9 @@
         p.foreshadows = p.foreshadows.filter(function (f) { return f.id !== el.dataset.id; });
         touch(p); persist(); render(); break;
       }
-      case 'pick-scene': S.activeSceneId = el.dataset.id; lastBlockIdx = -1; render(); break;
+      case 'pick-scene': ttsStop(); S.activeSceneId = el.dataset.id; lastBlockIdx = -1; render(); break;
       case 'prev-scene': case 'next-scene': {
+        ttsStop();
         var i = sceneIndex(p, S.activeSceneId); var j = i + (act === 'next-scene' ? 1 : -1);
         if (p.scenes[j]) { S.activeSceneId = p.scenes[j].id; lastBlockIdx = -1; render(); }
         break;
@@ -1195,7 +1564,7 @@
         if (S.activeCharId === el.dataset.id) S.activeCharId = null;
         touch(p); persist(); render(); toast(t('charDeleted')); break;
       }
-      case 'pick-actor': S.activeCharId = el.dataset.id; render(); break;
+      case 'pick-actor': ttsStop(); S.activeCharId = el.dataset.id; render(); break;
       case 'sides-print': doPrint('sides'); break;
       case 'sides-print-all': doPrint('sides-all'); break;
       case 'sides-txt': {
@@ -1229,6 +1598,14 @@
       case 'exp-fountain': download(safeName(p.title) + '.fountain', toFountain(p)); break;
       case 'exp-json': download(safeName(p.title) + ' - scenemaker-backup.json', JSON.stringify({ app: 'scene-maker', version: 1, exportedAt: new Date().toISOString(), projects: S.projects }, null, 2), 'application/json'); break;
       case 'imp-json': { var fi = $('#importFile'); if (fi) fi.click(); break; }
+      case 'reroll': rerollProject(p); break;
+      case 'tts-play': ttsToggle(); break;
+      case 'tts-stop': ttsStop(); break;
+      case 'tts-scope': ttsStop(); S.ttsScope = el.dataset.scope === 'all' ? 'all' : 'scene'; persist(); render(); break;
+      case 'ms-scope': S.msOpts.scope = el.dataset.scope === 'scene' ? 'scene' : 'all'; persist(); render(); break;
+      case 'ms-paper': S.msOpts.paper = el.dataset.paper === 'gray' ? 'gray' : 'classic'; persist(); render(); break;
+      case 'ms-size': S.msOpts.size = +el.dataset.size === 400 ? 400 : 200; persist(); render(); break;
+      case 'ms-print': doPrint('manuscript'); break;
     }
   }
 
@@ -1293,6 +1670,7 @@
 
   function onViewChange(e) {
     var el = e.target, p = cur();
+    if (el.id === 'ttsRate') { S.ttsRate = parseFloat(el.value) || 1.0; persist(); return; }
     if (el.dataset.opt) { S.printOpts[el.dataset.opt] = el.checked; persist(); render(); return; }
     if (el.id === 'importFile') { handleImportFile(el.files && el.files[0]); return; }
     if (el.dataset.p === 'genre') { touch(p); persist(); render(); return; }
@@ -1370,7 +1748,16 @@
     var act = el.dataset.act;
     switch (act) {
       case 'close-modal': closeModal(); break;
-      case 'modal-new': modalGenres(); break;
+      case 'modal-new': modalNewProject(); break;
+      case 'np-generate': createAutoProject(($('#npTitle') || {}).value, ($('#npIdea') || {}).value); break;
+      case 'np-blank': createBlankProject(($('#npTitle') || {}).value); break;
+      case 'np-example': {
+        var nt = $('#npTitle'), ni = $('#npIdea');
+        if (nt) nt.value = el.dataset.t || '';
+        if (ni) ni.value = el.dataset.i || '';
+        createAutoProject(el.dataset.t, el.dataset.i);
+        break;
+      }
       case 'new-genre': closeModal(); createFromTemplate(el.dataset.genre); break;
       case 'open-project':
         S.activeId = el.dataset.id; S.activeSceneId = null; S.activeCharId = null; closeModal(); persist(); render(); break;
@@ -1408,12 +1795,14 @@
 
     $('#tabs').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-view]'); if (!b) return;
+      ttsStop();
       S.view = b.dataset.view; persist(); render(); window.scrollTo(0, 0);
     });
     $('#projectSelect').addEventListener('change', function (e) {
+      ttsStop();
       S.activeId = e.target.value; S.activeSceneId = null; S.activeCharId = null; persist(); render(); window.scrollTo(0, 0);
     });
-    $('#btnNew').addEventListener('click', modalGenres);
+    $('#btnNew').addEventListener('click', modalNewProject);
     $('#btnProjects').addEventListener('click', modalProjects);
     $('#btnTheme').addEventListener('click', function () {
       S.theme = S.theme === 'light' ? 'dark' : 'light'; persist(); render();
@@ -1499,6 +1888,10 @@
       allSidesDocHTML: allSidesDocHTML,
       actorSides: actorSides,
       doPrint: doPrint,
+      ttsState: ttsState,
+      ttsStop: ttsStop,
+      autogen: window.SM_AUTOGEN,
+      manuscript: window.SM_MANUSCRIPT,
       printRoot: function () { return $('#printRoot'); }
     };
   }

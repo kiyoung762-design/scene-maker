@@ -93,7 +93,7 @@
     docRole: '역할', docDesire: '욕망', docFlaw: '결핍', docVoice: '말투', docArc: '아크',
     docSidesHead: '배우별 대본', docSidesAll: '전체 배우 대본 (ALL SIDES)', docCue: '큐',
 
-    modalProjects: '내 프로젝트', modalNew: '새 프로젝트 — 장르 템플릿',
+    modalProjects: '내 프로젝트', modalNew: '새 프로젝트',
     newProjectIntro: '장르를 고르면 120분 3막 15비트 · 씬 25개 · 인물 3인의 뼈대가 자동으로 만들어집니다.',
     addSample: '＋ 샘플 「마지막 상영」 다시 넣기', sampleExists: '샘플 프로젝트가 이미 있습니다',
     projEmpty: '저장된 프로젝트가 없습니다.', projScenes: '{n}씬 · {m}분', projUpdated: '수정 {d}',
@@ -115,7 +115,26 @@
     b13d: 'A와 B 스토리가 하나로 합쳐지며 해결의 실마리.', b14d: '주인공이 새 모습으로 적대자와 문제를 끝낸다.',
     b15d: '첫 장면과 대비되는 마지막 컷.',
 
-    sceneCount: '씬 {n}개', today: '오늘', langName: '한국어', confirmHint: '한 번 더 누르면 삭제됩니다'
+    sceneCount: '씬 {n}개', today: '오늘', langName: '한국어', confirmHint: '한 번 더 누르면 삭제됩니다',
+
+    tabManuscript: '원고지', untitled: '무제',
+    npLead: '제목과 한 줄 아이디어만 넣으면 120분 시나리오(24씬 · 3막 15비트 · 인물 5명)가 1초 만에 완성됩니다. API 키도 로그인도 필요 없어요.',
+    npFieldTitle: '제목', npFieldIdea: '한 줄 아이디어 · 키워드 (선택)', npTitlePh: '예: 모범택시', npIdeaPh: '예: 억울한 피해자 대신 밤에 복수하는 기사',
+    npGenerate: '✨ 1초 자동 생성', npBlank: '빈 프로젝트로 시작', npExamples: '예시 — 누르면 바로 생성', npGenreTpl: '장르 템플릿으로 시작 (120분 · 25씬)',
+    npNeedTitle: '제목을 입력해 주세요', npCreated: '「{t}」 — {n}씬 · 120분 · 인물 {c}명 자동 생성 완료',
+    autoGenBadge: '자동 생성', autoGenTheme: '테마', autoGenKeywords: '매칭 키워드',
+    reroll: '🔄 다른 버전으로 다시 뽑기', rerollDone: '새 버전을 뽑았습니다 — {v}',
+    ttsPlay: '▶ 듣기', ttsPause: '⏸ 일시정지', ttsResume: '▶ 이어 듣기', ttsStop: '⏹ 정지', ttsRate: '배속',
+    ttsScopeScene: '현재 씬만', ttsScopeAll: '전체 대본',
+    ttsUnsupported: '이 브라우저는 대본 듣기(음성 합성)를 지원하지 않습니다 — Chrome · Safari · Edge에서 사용해 주세요.',
+    ttsNoText: '읽을 대본이 없습니다', ttsHint: '인물마다 다른 목소리 높낮이로 주고받으며 읽습니다 · 읽는 줄은 자동 강조·스크롤',
+    ttsNow: '읽는 중', ttsPaused: '일시정지됨', ttsDone: '대본을 다 읽었습니다',
+    msTitle: '원고지 — 완성 대본 자동 조판',
+    msLead: '완성된 대본(씬 헤딩·지문·인물명·대사·괄호 지시)을 표준 200자 원고지(가로 20칸 × 세로 10줄)에 한 글자씩 자동으로 옮겨 씁니다. 문단 들여쓰기와 행두 금칙 문장부호까지 조판합니다.',
+    msAll: '전체 대본 원고지', msScene: '현재 씬만 보기', msClassic: '클래식 주황', msGray: '딥 그레이',
+    msPrint: '📄 원고지 인쇄 / PDF', msChars: '총 글자 수 (공백 포함)', msCharsNoSpace: '공백 제외 글자 수', msSheetsLabel: '{n}자 원고지 매수',
+    msSheets: '{n}매', msCharUnit: '자', msSheetUnit: '매', msSizeUnit: '자', msOf: '제 {i}장 / 총 {t}장',
+    msEmpty: '원고지에 조판할 대본이 없습니다 — 씬을 추가하고 대본을 써 보세요.'
   };
 
   var EN = {
@@ -209,7 +228,7 @@
     docRole: 'Role', docDesire: 'Desire', docFlaw: 'Flaw', docVoice: 'Voice', docArc: 'Arc',
     docSidesHead: 'ACTOR SIDES', docSidesAll: 'ALL ACTOR SIDES', docCue: 'CUE',
 
-    modalProjects: 'My Projects', modalNew: 'New Project — Genre Template',
+    modalProjects: 'My Projects', modalNew: 'New Project',
     newProjectIntro: 'Pick a genre to auto-build a 120-minute 3-act 15-beat skeleton with 25 scenes and 3 characters.',
     addSample: '+ Re-add sample “The Last Screening”', sampleExists: 'The sample project already exists',
     projEmpty: 'No saved projects.', projScenes: '{n} scenes · {m} min', projUpdated: 'edited {d}',
@@ -231,7 +250,26 @@
     b13d: 'A and B stories converge; the answer appears.', b14d: 'The transformed hero settles the score.',
     b15d: 'The last shot that mirrors the first.',
 
-    sceneCount: '{n} scenes', today: 'Today', langName: 'English', confirmHint: 'Press again to delete'
+    sceneCount: '{n} scenes', today: 'Today', langName: 'English', confirmHint: 'Press again to delete',
+
+    tabManuscript: 'Manuscript', untitled: 'Untitled',
+    npLead: 'Type a title and a one-line idea — a 120-minute scenario (24 scenes · 3-act 15 beats · 5 characters) is ready in one second. No API key, no login.',
+    npFieldTitle: 'Title', npFieldIdea: 'One-line idea · keywords (optional)', npTitlePh: 'e.g. Deluxe Taxi', npIdeaPh: 'e.g. A night driver takes revenge for the wronged',
+    npGenerate: '✨ Generate in 1 second', npBlank: 'Start blank project', npExamples: 'Examples — tap to generate', npGenreTpl: 'Start from a genre template (120 min · 25 scenes)',
+    npNeedTitle: 'Please enter a title', npCreated: '“{t}” — {n} scenes · 120 min · {c} characters generated',
+    autoGenBadge: 'Auto-generated', autoGenTheme: 'Theme', autoGenKeywords: 'Matched keywords',
+    reroll: '🔄 Roll another version', rerollDone: 'New version rolled — {v}',
+    ttsPlay: '▶ Listen', ttsPause: '⏸ Pause', ttsResume: '▶ Resume', ttsStop: '⏹ Stop', ttsRate: 'Speed',
+    ttsScopeScene: 'This scene', ttsScopeAll: 'Whole script',
+    ttsUnsupported: 'This browser does not support speech synthesis — please use Chrome, Safari or Edge.',
+    ttsNoText: 'No script to read', ttsHint: 'Each character gets a distinct voice pitch · the current line is highlighted and scrolled',
+    ttsNow: 'Reading', ttsPaused: 'Paused', ttsDone: 'Finished reading',
+    msTitle: 'Manuscript paper — auto-typeset script',
+    msLead: 'The finished script (scene headings, action, characters, dialogue, parentheticals) is laid out one character per cell on standard 200-cell manuscript paper (20 × 10). Indents and line-start punctuation rules are applied.',
+    msAll: 'Whole script', msScene: 'Current scene only', msClassic: 'Classic orange', msGray: 'Deep gray',
+    msPrint: '📄 Print / PDF manuscript', msChars: 'Total characters', msCharsNoSpace: 'Characters (no spaces)', msSheetsLabel: '{n}-cell manuscript sheets',
+    msSheets: '{n} sheets', msCharUnit: ' chars', msSheetUnit: ' sheets', msSizeUnit: '-cell', msOf: 'Sheet {i} / {t}',
+    msEmpty: 'Nothing to typeset yet — add a scene and write the script.'
   };
 
   var JA = {
@@ -325,7 +363,7 @@
     docRole: '役割', docDesire: '欲望', docFlaw: '欠落', docVoice: '話し方', docArc: 'アーク',
     docSidesHead: '俳優別台本', docSidesAll: '全俳優台本（ALL SIDES）', docCue: 'キュー',
 
-    modalProjects: 'マイプロジェクト', modalNew: '新規プロジェクト — ジャンルテンプレート',
+    modalProjects: 'マイプロジェクト', modalNew: '新規プロジェクト',
     newProjectIntro: 'ジャンルを選ぶと、120分・3幕15ビート・シーン25個・人物3人の骨組みが自動で作られます。',
     addSample: '＋ サンプル「最後の上映」を入れ直す', sampleExists: 'サンプルプロジェクトは既にあります',
     projEmpty: '保存されたプロジェクトがありません。', projScenes: '{n}シーン · {m}分', projUpdated: '更新 {d}',
@@ -347,7 +385,26 @@
     b13d: 'AとBの物語が一つになり、解決の糸口が現れる。', b14d: '変わった主人公が敵と問題に決着をつける。',
     b15d: '最初の場面と対になる最後のカット。',
 
-    sceneCount: 'シーン{n}個', today: '今日', langName: '日本語', confirmHint: 'もう一度押すと削除されます'
+    sceneCount: 'シーン{n}個', today: '今日', langName: '日本語', confirmHint: 'もう一度押すと削除されます',
+
+    tabManuscript: '原稿用紙', untitled: '無題',
+    npLead: 'タイトルと一行のアイデアを入れるだけで、120分シナリオ（24シーン・3幕15ビート・人物5人）が1秒で完成します。APIキーもログインも不要。',
+    npFieldTitle: 'タイトル', npFieldIdea: '一行アイデア・キーワード（任意）', npTitlePh: '例：模範タクシー', npIdeaPh: '例：理不尽な被害者の代わりに夜、復讐する運転手',
+    npGenerate: '✨ 1秒で自動生成', npBlank: '空のプロジェクトで始める', npExamples: '例 — 押すとすぐ生成', npGenreTpl: 'ジャンルテンプレートで始める（120分・25シーン）',
+    npNeedTitle: 'タイトルを入力してください', npCreated: '「{t}」 — {n}シーン・120分・人物{c}人を自動生成しました',
+    autoGenBadge: '自動生成', autoGenTheme: 'テーマ', autoGenKeywords: '一致キーワード',
+    reroll: '🔄 別バージョンを引き直す', rerollDone: '新しいバージョンを引きました — {v}',
+    ttsPlay: '▶ 聴く', ttsPause: '⏸ 一時停止', ttsResume: '▶ 再開', ttsStop: '⏹ 停止', ttsRate: '速度',
+    ttsScopeScene: 'このシーンだけ', ttsScopeAll: '全体台本',
+    ttsUnsupported: 'このブラウザは読み上げ（音声合成）に対応していません — Chrome・Safari・Edgeをご利用ください。',
+    ttsNoText: '読み上げる台本がありません', ttsHint: '人物ごとに違う声の高さで読み分けます・現在の行は自動で強調・スクロール',
+    ttsNow: '読み上げ中', ttsPaused: '一時停止中', ttsDone: '台本を読み終えました',
+    msTitle: '原稿用紙 — 完成台本の自動組版',
+    msLead: '完成した台本（シーンヘッダー・ト書き・人物名・セリフ・括弧指示）を、標準200字原稿用紙（横20マス×縦10行）に一文字ずつ自動で書き写します。段落字下げと行頭禁則も処理します。',
+    msAll: '全体台本', msScene: 'このシーンだけ', msClassic: 'クラシック・オレンジ', msGray: 'ディープグレー',
+    msPrint: '📄 原稿用紙を印刷 / PDF', msChars: '総文字数（空白含む）', msCharsNoSpace: '空白を除く文字数', msSheetsLabel: '{n}字原稿用紙の枚数',
+    msSheets: '{n}枚', msCharUnit: '字', msSheetUnit: '枚', msSizeUnit: '字', msOf: '第{i}枚 / 全{t}枚',
+    msEmpty: '原稿用紙に組版する台本がありません — シーンを追加して台本を書いてみましょう。'
   };
 
   var DICTS = { ko: KO, en: EN, ja: JA };
