@@ -1,0 +1,19 @@
+{
+  "name": "씬메이커 — SCENE MAKER | 다온소프트",
+  "short_name": "씬메이커",
+  "id": "/scene-maker/",
+  "description": "120분 장편 영화 시나리오 스튜디오 — 3막 15비트 보드 · 씬 카드 · 표준 대본 편집 · 인물 카드 · 배우별 대본(SIDES) · 시나리오 팩토리 · A4 PDF",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e18",
+  "theme_color": "#0b0e18",
+  "categories": ["productivity", "entertainment"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

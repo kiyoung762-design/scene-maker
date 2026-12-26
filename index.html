@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>✍️ 씬메이커 (SCENE MAKER) — 120분 장편 시나리오 스튜디오 | 다온소프트</title>
+<meta name="description" content="씬메이커 (SCENE MAKER) — 120분 장편 영화 시나리오 전문 스튜디오. 3막 15비트 보드·씬 카드·표준 대본 편집·인물 카드·복선 체크·배우별 대본(SIDES)·시나리오 팩토리(76만 조합)·A4 PDF 출력. © DAONSOFT">
+<meta name="theme-color" content="#0c0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="씬메이커">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DAONSOFT">
+<meta property="og:title" content="✍️ 씬메이커 — 120분 장편 시나리오 스튜디오">
+<meta property="og:description" content="3막 15비트 · 씬 카드 · 표준 대본 · 배우별 대본(SIDES) · 시나리오 팩토리 760,320편 조합 · A4 PDF">
+<meta property="og:url" content="https://kiyoung762-design.github.io/scene-maker/">
+<meta property="og:image" content="https://kiyoung762-design.github.io/scene-maker/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="✍️ 씬메이커 — 120분 장편 시나리오 스튜디오">
+<meta name="twitter:description" content="3막 15비트 · 씬 카드 · 표준 대본 · 배우별 대본 · 시나리오 팩토리 · A4 PDF">
+<meta name="twitter:image" content="https://kiyoung762-design.github.io/scene-maker/assets/og-cover.jpg">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= SPLASH ================= -->
+<div id="splash" class="splash" role="dialog" aria-label="씬메이커">
+  <div class="splash-bg" aria-hidden="true"></div>
+  <div class="splash-inner">
+    <div class="splash-kicker">DAONSOFT · SCENE MAKER</div>
+    <h1 class="splash-title">씬메이커</h1>
+    <p class="splash-sub" data-i18n="tagline">120분 장편 시나리오 스튜디오</p>
+    <p class="splash-line" data-i18n="splashLine">씬 카드 · 3막 15비트 · 표준 대본 · 배우별 대본(SIDES) · A4 PDF</p>
+    <button id="splashStart" class="splash-btn" type="button" data-i18n="splashStart">스튜디오 입장</button>
+    <div class="splash-foot">© DAONSOFT</div>
+  </div>
+</div>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-ico" aria-hidden="true">✍️</span>
+    <span class="brand-txt"><b>SCENE MAKER</b><i data-i18n="brandSub">씬메이커</i></span>
+  </div>
+  <div class="top-mid">
+    <select id="projectSelect" class="project-select" aria-label="project"></select>
+    <span id="saveState" class="save-state" data-i18n="autosaved">자동 저장됨</span>
+  </div>
+  <div class="top-actions">
+    <button class="tb-btn gold" id="btnNew" type="button" data-i18n="newProject">새 프로젝트</button>
+    <button class="tb-btn" id="btnProjects" type="button" data-i18n="projects">프로젝트</button>
+    <button class="tb-btn icon" id="btnTheme" type="button" aria-label="theme">☾</button>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button class="lang-btn" type="button" data-lang="ko">KO</button>
+      <button class="lang-btn" type="button" data-lang="en">EN</button>
+      <button class="lang-btn" type="button" data-lang="ja">JA</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= TABS ================= -->
+<nav class="tabs" id="tabs" role="tablist">
+  <button type="button" role="tab" data-view="board" data-i18n="tabBoard">보드</button>
+  <button type="button" role="tab" data-view="timeline" data-i18n="tabTimeline">타임라인</button>
+  <button type="button" role="tab" data-view="cards" data-i18n="tabCards">씬 카드</button>
+  <button type="button" role="tab" data-view="script" data-i18n="tabScript">대본</button>
+  <button type="button" role="tab" data-view="chars" data-i18n="tabChars">인물</button>
+  <button type="button" role="tab" data-view="sides" data-i18n="tabSides">배우별 대본</button>
+  <button type="button" role="tab" data-view="factory" data-i18n="tabFactory">시나리오 팩토리</button>
+  <button type="button" role="tab" data-view="print" data-i18n="tabPrint">인쇄·내보내기</button>
+</nav>
+
+<main id="view" class="view"></main>
+
+<footer class="site-foot">
+  <span>© DAONSOFT · SCENE MAKER</span>
+  <span class="dot">·</span>
+  <span>120분 장편 시나리오 스튜디오</span>
+</footer>
+
+<div id="printRoot"></div>
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/data-sample.js"></script>
+<script src="js/data-genres.js"></script>
+<script src="js/data-factory.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
